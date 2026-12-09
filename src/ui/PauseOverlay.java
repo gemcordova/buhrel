@@ -55,10 +55,8 @@ public class PauseOverlay {
 	}
 
 	public void draw(Graphics g) {
-		// Background
 		g.drawImage(backgroundImg, bgX, bgY, bgW, bgH, null);
 
-		// UrmButtons
 		menuB.draw(g);
 		replayB.draw(g);
 		unpauseB.draw(g);

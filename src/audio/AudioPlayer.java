@@ -112,7 +112,7 @@ public class AudioPlayer {
 			return;
 		Clip clip = effects[effect];
 		if (clip == null)
-			return; // No sound file is available; continue the game silently.
+			return; 
 		if (clip.getMicrosecondPosition() > 0)
 			clip.setMicrosecondPosition(0);
 		clip.start();
@@ -124,7 +124,7 @@ public class AudioPlayer {
 		currentSongId = song;
 		updateSongVolume();
 		if (songs[currentSongId] == null)
-			return; // Background music is optional.
+			return; 
 		songs[currentSongId].setMicrosecondPosition(0);
 		songs[currentSongId].loop(Clip.LOOP_CONTINUOUSLY);
 	}
