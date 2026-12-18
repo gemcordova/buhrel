@@ -1,5 +1,6 @@
 package audio;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.util.Random;
@@ -55,22 +56,25 @@ public class AudioPlayer {
 
 	}
 
+	
 	private Clip getClip(String name) {
-		URL url = getClass().getResource("/audio/" + name + ".wav");
+		File file = new File("res/audio/" + name + ".wav");
 
-		// Audio files are optional. If this project is running without sounds,
-		// return null instead of passing a missing resource to AudioSystem.
-		if (url == null) {
-			System.out.println("Audio file not found (sound disabled): " + name + ".wav");
+		if (!file.exists()) {
+			System.out.println("AUDIO NOT FOUND: " + file.getAbsolutePath());
 			return null;
 		}
 
-		try (AudioInputStream audio = AudioSystem.getAudioInputStream(url)) {
-			Clip c = AudioSystem.getClip();
-			c.open(audio);
-			return c;
+		try (AudioInputStream audio = AudioSystem.getAudioInputStream(file)) {
+			Clip clip = AudioSystem.getClip();
+			clip.open(audio);
+
+			System.out.println("AUDIO LOADED: " + name + ".wav");
+			return clip;
+
 		} catch (UnsupportedAudioFileException | IOException | LineUnavailableException e) {
-			System.err.println("Could not load audio file " + name + ".wav: " + e.getMessage());
+			System.err.println("AUDIO ERROR: " + name + ".wav");
+			e.printStackTrace();
 			return null;
 		}
 	}
@@ -152,24 +156,41 @@ public class AudioPlayer {
 	}
 
 	private void updateSongVolume() {
-		if (songs == null || currentSongId < 0 || currentSongId >= songs.length || songs[currentSongId] == null)
+		if (songs == null || currentSongId < 0 ||
+			currentSongId >= songs.length || songs[currentSongId] == null) {
 			return;
+		}
 
-		FloatControl gainControl = (FloatControl) songs[currentSongId].getControl(FloatControl.Type.MASTER_GAIN);
-		float range = gainControl.getMaximum() - gainControl.getMinimum();
-		float gain = (range * volume) + gainControl.getMinimum();
-		gainControl.setValue(gain);
+		Clip clip = songs[currentSongId];
 
-	}
+		if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
+			FloatControl gainControl =
+				(FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
 
-	private void updateEffectsVolume() {
-		for (Clip c : effects) {
-			if (c == null)
-				continue;
-			FloatControl gainControl = (FloatControl) c.getControl(FloatControl.Type.MASTER_GAIN);
 			float range = gainControl.getMaximum() - gainControl.getMinimum();
 			float gain = (range * volume) + gainControl.getMinimum();
+
 			gainControl.setValue(gain);
+		}
+	}
+
+	
+	private void updateEffectsVolume() {
+		if (effects == null) return;
+
+		for (Clip c : effects) {
+			if (c == null) continue;
+
+			// Check if this audio clip supports volume control
+			if (c.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
+				FloatControl gainControl =
+					(FloatControl) c.getControl(FloatControl.Type.MASTER_GAIN);
+
+				float range = gainControl.getMaximum() - gainControl.getMinimum();
+				float gain = (range * volume) + gainControl.getMinimum();
+
+				gainControl.setValue(gain);
+			}
 		}
 	}
 
